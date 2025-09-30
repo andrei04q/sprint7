@@ -1,17 +1,34 @@
 import Foundation
 
-class NetworkClient {
-    func fetch(url: URL, completion: @escaping (Result<Data, Error>) -> Void) {
-        URLSession.shared.dataTask(with: url) { data, _, error in
+
+struct NetworkClient: NetworkRouting {
+    
+    private enum NetworkError: Error {
+        case codeError
+    }
+    
+    func fetch(url: URL, completion handler: @escaping (Result<Data, Error>) -> Void) {
+        let request = URLRequest(url: url)
+        
+        let task = URLSession.shared.dataTask(with: request) { data, response, error in
+            // Проверяем, пришла ли ошибка
             if let error = error {
-                completion(.failure(error))
+                handler(.failure(error))
                 return
             }
-            guard let data = data else {
-                completion(.failure(NSError(domain: "No data", code: -1)))
+            
+            // Проверяем, что пришёл успешный код ответа
+            if let response = response as? HTTPURLResponse,
+                response.statusCode < 200 && response.statusCode >= 300 {
+                handler(.failure(NetworkError.codeError))
                 return
             }
-            completion(.success(data))
-        }.resume()
+            
+            // Возвращаем данные
+            guard let data = data else { return }
+            handler(.success(data))
+        }
+        
+        task.resume()
     }
 }
