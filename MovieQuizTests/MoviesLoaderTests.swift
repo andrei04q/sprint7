@@ -6,7 +6,7 @@ class MoviesLoaderTests: XCTestCase {
     func testSuccessLoading() throws {
         // Given
         let stubNetworkClient = StubNetworkClient(emulateError: false) // говорим, что не хотим эмулировать ошибку
-        let loader = MoviesLoader(networkClient: stubNetworkClient as! NetworkRouting)
+        let loader = MoviesLoader(networkClient: stubNetworkClient as NetworkRouting)
         
         // When
         let expectation = expectation(description: "Loading expectation")
@@ -29,7 +29,7 @@ class MoviesLoaderTests: XCTestCase {
     func testFailureLoading() throws {
         // Given
         let stubNetworkClient = StubNetworkClient(emulateError: true) // эмулируем ошибку
-        let loader = MoviesLoader(networkClient: stubNetworkClient as! NetworkRouting)
+        let loader = MoviesLoader(networkClient: stubNetworkClient as NetworkRouting)
         
         // When
         let expectation = expectation(description: "Loading expectation")

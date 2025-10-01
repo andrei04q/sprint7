@@ -7,7 +7,7 @@ final class StubNetworkClient: NetworkRouting {
         self.emulateError = emulateError
     }
 
-    func fetch(url: URL, handler completion: @escaping (Result<Data, Error>) -> Void) {
+    func fetch(url: URL, completion: @escaping (Result<Data, Error>) -> Void) {
         if emulateError {
             completion(.failure(NSError(domain: "Test", code: 1, userInfo: nil)))
         } else {
