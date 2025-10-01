@@ -1,6 +1,7 @@
 import UIKit
 
 final class MovieQuizViewController: UIViewController, MovieQuizViewControllerProtocol {
+    // MARK: - Outlets
     @IBOutlet private var imageView: UIImageView!
     @IBOutlet private var textLabel: UILabel!
     @IBOutlet private var counterLabel: UILabel!
@@ -8,18 +9,25 @@ final class MovieQuizViewController: UIViewController, MovieQuizViewControllerPr
     @IBOutlet private var yesButton: UIButton!
     @IBOutlet private var noButton: UIButton!
 
+    // MARK: - Properties
     private var presenter: MovieQuizPresenter!
 
     // MARK: - Lifecycle
-
     override func viewDidLoad() {
         super.viewDidLoad()
+        
         presenter = MovieQuizPresenter(viewController: self)
         imageView.layer.cornerRadius = 20
+        
+        // ✅ Accessibility Identifiers (для UI-тестов)
+        counterLabel.accessibilityIdentifier = "Index"
+        imageView.accessibilityIdentifier = "Poster"          // Постер
+        yesButton.accessibilityIdentifier = "Yes"             // Кнопка "Да"
+        noButton.accessibilityIdentifier = "No"               // Кнопка "Нет"
+        activityIndicator.accessibilityIdentifier = "Loader"  // Индикатор загрузки
     }
 
     // MARK: - Actions
-
     @IBAction private func yesButtonClicked(_ sender: UIButton) {
         presenter.yesButtonClicked()
     }
@@ -28,8 +36,7 @@ final class MovieQuizViewController: UIViewController, MovieQuizViewControllerPr
         presenter.noButtonClicked()
     }
 
-    // MARK: - Public Interface (Called by Presenter)
-
+    // MARK: - Public Methods (Presenter -> ViewController)
     func show(quiz step: QuizStepViewModel) {
         imageView.layer.borderColor = UIColor.clear.cgColor
         imageView.image = step.image
@@ -39,7 +46,7 @@ final class MovieQuizViewController: UIViewController, MovieQuizViewControllerPr
 
     func show(quiz result: QuizResultsViewModel) {
         let message = presenter.makeResultsMessage()
-
+        
         let alert = UIAlertController(
             title: result.title,
             message: message,

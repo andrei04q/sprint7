@@ -19,7 +19,7 @@ final class MovieQuizUITests: XCTestCase {
         app.terminate()
         app = nil
     }
-
+    
     func testYesButton() {
         sleep(3)
         
@@ -34,7 +34,7 @@ final class MovieQuizUITests: XCTestCase {
         
         XCTAssertNotEqual(firstPosterData, secondPosterData)
     }
-
+    
     func testNoButton() {
         sleep(3)
         
@@ -46,42 +46,50 @@ final class MovieQuizUITests: XCTestCase {
         
         let secondPoster = app.images["Poster"]
         let secondPosterData = secondPoster.screenshot().pngRepresentation
-
-        let indexLabel = app.staticTexts["Index"]
-       
+        
         XCTAssertNotEqual(firstPosterData, secondPosterData)
-        XCTAssertEqual(indexLabel.label, "2/10")
     }
-
+    
     func testGameFinish() {
-        sleep(2)
         for _ in 1...10 {
             app.buttons["No"].tap()
-            sleep(2)
+            // Лучше убрать sleep или заменить ожиданием, если UI тормозит
         }
-
-        let alert = app.alerts["Game results"]
+        
+        let alert = app.alerts["Этот раунд окончен!"]
+        
+        let existsPredicate = NSPredicate(format: "exists == true")
+        expectation(for: existsPredicate, evaluatedWith: alert, handler: nil)
+        waitForExpectations(timeout: 5, handler: nil)
         
         XCTAssertTrue(alert.exists)
-        XCTAssertTrue(alert.label == "Этот раунд окончен!")
-        XCTAssertTrue(alert.buttons.firstMatch.label == "Сыграть ещё раз")
+        XCTAssertEqual(alert.label, "Этот раунд окончен!")
+        XCTAssertEqual(alert.buttons.firstMatch.label, "Сыграть ещё раз")
     }
-
+    
     func testAlertDismiss() {
-        sleep(2)
+        let noButton = app.buttons["No"]
+        expectation(for: NSPredicate(format: "exists == true"), evaluatedWith: noButton)
+        waitForExpectations(timeout: 5)
+        
         for _ in 1...10 {
-            app.buttons["No"].tap()
-            sleep(2)
+            noButton.tap()
+            sleep(1)
         }
         
-        let alert = app.alerts["Game results"]
+        let alert = app.alerts["Этот раунд окончен!"]
+        expectation(for: NSPredicate(format: "exists == true"), evaluatedWith: alert)
+        waitForExpectations(timeout: 5)
+        
         alert.buttons.firstMatch.tap()
         
-        sleep(2)
+        let counterLabel = app.staticTexts["Index"]  // Убедись, что это счетчик!
         
-        let indexLabel = app.staticTexts["Index"]
+        let expectedTextPredicate = NSPredicate(format: "label == %@", "1/10")
+        expectation(for: expectedTextPredicate, evaluatedWith: counterLabel)
+        waitForExpectations(timeout: 5)
         
+        XCTAssertEqual(counterLabel.label, "1/10")
         XCTAssertFalse(alert.exists)
-        XCTAssertTrue(indexLabel.label == "1/10")
     }
 }

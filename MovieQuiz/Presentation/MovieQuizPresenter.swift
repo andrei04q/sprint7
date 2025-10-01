@@ -34,8 +34,21 @@ final class MovieQuizPresenter: QuestionFactoryDelegate {
     func restartGame() {
         currentQuestionIndex = 0
         correctAnswers = 0
+
+        // Можно сразу показать обновленный счётчик (пустой или начальный)
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            let viewModel = QuizStepViewModel(
+                image: UIImage(),
+                question: "",
+                questionNumber: "1/\(self.questionsAmount)"
+            )
+            self.viewController?.show(quiz: viewModel)
+        }
+
         questionFactory?.requestNextQuestion()
     }
+
 
     func makeResultsMessage() -> String {
         statisticService.store(correct: correctAnswers, total: questionsAmount)
